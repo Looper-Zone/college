@@ -26,7 +26,7 @@ async def main():
     ok('17 credits' in await r.T('#hs'),'credits');await r.shot('03');await r.nx();ok(await g.evaluate('X.subs.length')==5,'empty line dropped');await r.shot('04')
     # close in the middle: it goes on from there
     await g.reload();await g.wait_for_timeout(200);ok(await r.T('#ttl')=='Attendance' and await r.T('#sum')=='3 of 15','goes on after closing the app: '+await r.T('#sum'));ok(await g.evaluate('X.subs[4].lab'),'and remembers')
-    await r.nx();await r.shot('05');await r.nx();await r.tap('[data-xo="1"]');ok(await g.is_disabled('#wn'),'Day order needs today');await r.tap('[data-an="3"]');ok('Today is which day' in await r.T(),'asks for today');await r.shot('06');await r.tap('[data-xo="0"]');await r.nx();await r.shot('07');await r.nx()
+    await r.nx();await r.shot('05');await r.nx();await r.tap('[data-xo="1"]');ok(await g.is_disabled('#wn'),'Day order needs today');await r.tap('[data-an="3"]');ok('Today is which day' in await r.T(),'asks for today');await r.shot('06');await r.tap('[data-xo="0"]','[data-wc="a.n:8"]');await r.nx();await r.tap('[data-xk="2:1"]');ok('8 periods, over at 5:30 PM' in await r.T('#hs') and '3:40 PM' in await r.T('#tms'),'evening break '+await r.T('#hs'));await r.shot('07',True);await r.tap('[data-xk="2:-1"]','[data-xk="2:-1"]','[data-wn="-1"]','[data-wc="a.n:6"]');await r.nx();await r.nx()
     ok('Monday' in await r.T('.ask h2') and await r.T('#wn')=='Next day','timetable');ok(await g.is_disabled('#wn'),'empty timetable stops');P={n:i for i,n in enumerate(['db','os','ma','al','lb'])}
     for day in ['db ma os al os','os db al ma ma','db os ma al lb lb','ma os db ma al','al db lb lb os']:
       for x in day.split():await g.locator('.pal button').nth(P[x]).click()
