@@ -22,7 +22,7 @@ async def main():
     ok(await r.T('#sum')=='1 of 13','starts '+await r.T('#sum'));await r.tap('[data-wc="x.cur:4"]');await r.shot('02');await r.nx();ok(await g.is_disabled('#wn'),'subjects needed')
     for i,(n,c,l) in enumerate([('Database Systems','4',0),('Operating Systems','4',0),('Discrete Maths','4',0),('Algorithms','3',0),('Database Lab','2',1)]):
       await g.fill(f'[data-bn="{i}"]',n);await g.fill(f'[data-bc="{i}"]',c)
-      if l:await g.check(f'[data-bl="{i}"]')
+      if l:await g.click(f'[data-bt="{i}:l"]')
     ok('17 credits' in await r.T('#hs'),'credits');await r.shot('03');await r.nx();ok(await g.evaluate('X.subs.length')==5,'empty line dropped');await r.shot('04')
     # close in the middle: it goes on from there
     await g.reload();await g.wait_for_timeout(200);ok(await r.T('#ttl')=='Attendance' and await r.T('#sum')=='3 of 15','goes on after closing the app: '+await r.T('#sum'));ok(await g.evaluate('X.subs[4].lab'),'and remembers')
@@ -85,11 +85,19 @@ async def main():
     # colleges that count days, marks later
     for by,k in(('half',2),('day',1)):
       d=await Phone().open();await d.tap('[data-first]','[data-wc="x.cur:1"]','#wn');await d.g.fill('[data-bn="0"]','Tamil');await d.nx();await d.tap(f'[data-xb={by}]');[await d.nx() for _ in range(3)];ok(await d.g.locator('.nw>div').count()==1,by+': one row');await d.g.locator('.nw input').nth(1).fill('40');await d.g.locator('.nw input').nth(0).fill('30');await d.nx();await d.tap('[data-later]');ok('Ready!' in await d.T(),'marks later');await d.nx();ok(await d.g.locator('.mk').count()==k and 'Can miss' in await d.T() or 'miss next' in await d.T(),by);await d.tap('[data-m="0:a"]','[data-tab=att]','.sj','#back','[data-go=plan]','#back','[data-go=tt]','#back','[data-tab=cgpa]');ok('Set up marks' in await d.T() and 'first semester' in await d.T(),'no marks yet');await d.tap('[data-need]');ok('Tell me once' in await d.T(),'marks page');await d.tap('#back');await d.shot('40'+by);await d.c.close()
+    # a paper with theory and lab
+    m=await Phone().open();g=m.g;await m.tap('[data-first]','#wn');await g.fill('[data-bn="0"]','Data Structures');await g.fill('[data-bc="0"]','4');await m.tap('[data-bt="0:b"]');await g.fill('[data-bn="1"]','English');await m.shot('50');await m.nx();[await m.nx() for _ in range(4)]
+    for day in ['01','10','0','00','1']:
+      for x in day:await g.locator('.pal button').nth(int(x)).click()
+      await m.nx()
+    await m.tap('[data-xf="1"]');await m.nx();await m.tap('[data-fill=au]');[await m.nx() for _ in range(4)];x=await m.T();ok('Theory and lab in one paper' in x and await g.locator('[data-mp][aria-pressed=true]').inner_text()=='3 + 2','hours read from the timetable');ok(await g.locator('[data-wc="m.xn:1"][aria-pressed=true]').count()==1,'one internal exam for Anna University');await m.shot('51',True)
+    await g.fill('[data-mx="0:2"]','30');ok('add up to 95' in await m.T() and await g.is_disabled('#wn'),'must make 100');await g.fill('[data-mx="0:3"]','20');ok('Internal 50, exam 50' in await m.T() and not await g.is_disabled('#wn'),'own numbers');await m.tap('[data-mp="0:0"]');await m.nx();await m.nx();ok('exam 35 theory + 15 lab' in await m.T(),'summary');await m.nx();await m.tap('[data-tab=cgpa]','[data-need]:has-text("Data")');I=lambda n,v:g.fill(f'label:has(span:text-is("{n}")) input',v)
+    await I('Internal exam','45');await I('Written','32');await I('Lab internal','88');x=await m.T();ok('41\u00a0/\u00a050' in x and 'What I need in both exams' in x and (await m.T('#mr')).split()[2]=='45','internal 41 of 50, 45% in both exams');await I('Lab exam','90');ok('What I need in the theory exam' in await m.T(),'then the theory exam alone');await m.shot('52',True);await I('Theory exam','60');ok('76' in await m.T('#mr') and 'Around A' in await m.T('#mr'),'41 + 13.5 + 21 = 76');await m.tap('#back','[data-tab=exams]','[data-seri]','[data-sk=lab]');ok('Data Structures' in await m.T() and 'English' not in await m.T(),'lab exam date');await m.tap('[data-sk=sem]');ok('Data Structures' in await m.T(),'and a theory exam date');await m.c.close()
     # nothing sticks out, at two sizes, in every page
     for w in(320,390):
       q=await Phone().open(w=w,h=640);await q.ev(f"openLink({json.dumps(msg)})");await q.tap('[data-use]')
-      for a in ['you','subs','by','need','week','time','tt','now','exam','int','tests','asg','labs','pass','past','done']:
-        await q.ev(f"W.mode='new';W.at='{a}';if('{a}'==='week')X.at.order=true;enter(1);whead();wre()")
+      for a in ['you','subs','by','need','week','time','tt','now','exam','int','tests','asg','labs','mix','pass','past','done']:
+        await q.ev(f"W.mode='new';W.at='{a}';if('{a}'==='week')X.at.order=true;X.subs[1].mix=X.subs[1].mix||C.PAT[0][1].slice();enter(1);whead();wre()")
         o=await q.ev("[...document.querySelectorAll('#view .lz-card,.wzb,.pal')].flatMap(c=>{const r=c.getBoundingClientRect();return[...c.querySelectorAll('*')].filter(e=>e.getBoundingClientRect().right>r.right+1).map(e=>e.tagName+(e.textContent||'').slice(0,20))}).concat(document.documentElement.scrollWidth>innerWidth?['page']:[]).slice(0,3)");o and ok(False,f'{w} {a} {o}')
       await q.ev("W.at='done';commit();go('today')")
       for a in ['today','att','exams','cgpa','plan','tt','sub','marks','ser','settings']:
