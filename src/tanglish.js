@@ -517,9 +517,14 @@ These are the Anna University splits, by hours in a week. Is your college differ
 Theory + lab hours in a week|Vaarathuku theory + lab hours
 No lab exam|Lab exam illa
 1 + 2 or 4|1 + 2 illa 4
+3 + 2 or 2 + 2|3 + 2 illa 2 + 2
 These add up to {n}. They should make 100.|Idhu mothama {n}. 100 varanum.
 Internal {n}, exam {n}.|=
 How many internal exams do these papers have?|Indha paper ku ethana internal exam?
+Anna University 2025: two for theory, and one for the lab part.|Anna University 2025: theory ku rendu, lab ku onnu.
+How many marks are for assignments and activities?|Assignment, activity ku ethana marks?
+Inside the theory internal.|Theory internal kulla.
+Same share as theory|Theory maari
 In many Anna University colleges it is one, because the second internal is the lab.|Neraya Anna University college la onnu dhaan, rendaavadhu internal lab.
 Lab internal is given out of how many?|Lab internal ethana ku poduvaanga?
 Their lab exam is for how many marks?|Adhoda lab exam ethana marks ku?
@@ -566,7 +571,7 @@ Add a grade|Grade podu
 Points are the marks divided by 10|Points na marks / 10
 72 marks give 7.2 points|72 marks na 7.2 points
 Grades depend on how the class did|Class marks ah paathu dhaan grade
-Anna University does this for theory|Anna University theory ku ippadi dhaan
+Anna University 2021 does this for theory|Anna University 2021 theory ku ippadi dhaan
 GPA of your earlier {t}|Munnadi {t} GPA
 Marks of your earlier {t}|Munnadi {t} marks
 For your CGPA. All of this can stay empty.|Unga CGPA ku. Empty ah um vidalaam.
@@ -610,18 +615,29 @@ None|Illa
 Marks / 10|=
 You can change all of this in Settings. Are you the class rep? Send the setup, and your friends skip these questions.|Idhu ellam Settings la maathalaam. Neenga class rep ah? Setup ah anuppunga, friends ku indha questions varaadhu.
 Fill from my university|University rules fill pannu
-Optional. Seven are ready|Venumna mattum. 7 ready ah irukku
+Optional. {n} are ready|Venumna mattum. {n} ready ah irukku
+It needs {n} attendance|Anga {n} attendance venum
+All subjects together. Tap to use this|Ella subject um serthu. Podanumna tap pannunga
+In each subject. Tap to use this|Ovvoru subject layum. Podanumna tap pannunga
+Tap to use this|Podanumna tap pannunga
+Attendance needed: {n}|Venum attendance: {n}
 Filled. You can still change every answer|Fill aachu. Ellathayum maathalaam
 Set up marks later|Marks apram podalaam
 Taken from their published rules. Your own college can differ, so look at every answer.|Avanga veliyitta rules la irundhu eduthadhu. Unga college vera ah irukkalaam, so ovvoru answer um paarunga.
-Anna University|=
+Anna University 2025|=
+Anna University 2021|=
+Engineering, joined in 2025 or later|Engineering, 2025 la illa adhukku apram serndhavanga
+Engineering, joined before 2025|Engineering, 2025 ku munnadi serndhavanga
+Activity|=
+Activity {n}|=
+Continuous mode|=
+Peer teaching|=
 Madras University|=
 Madurai Kamaraj University|=
 Polytechnic, Tamil Nadu|=
 B.Pharm|=
 JNTU Hyderabad|=
 VTU, Karnataka|=
-Engineering, rules of {n}|=
 Arts and science|=
 Diploma, rules of {n}|=
 Pharmacy Council of India|=
@@ -712,6 +728,7 @@ Don't miss the next #|Adutha # miss pannadheenga
 No browser found|Browser illa
 Could not save the file|File save aagala
 No file app found|File app illa
+Could not share|Share aagala
 Could not make the picture. Phone storage may be full.|Photo ready aagala. Phone storage full ah irukkalaam.
 Removed subject|Edutha subject
 
@@ -744,7 +761,7 @@ Show the cat|Poonai ah kaatu
 Pat {s}|{s} ah thattu
 Reminders|=
 Evening reminder|=
-Mark today's classes from the notification|Notification la ye innaiku class ah mark pannalaam
+Mark today's classes from the notification. Also the evening before an exam|Notification la ye class mark pannalaam. Exam ku mundhina naal saayangaalam um varum
 Time|=
 Notifications come only in the Android app.|Notification Android app la mattum varum.
 Backup|=
