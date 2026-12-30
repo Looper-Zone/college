@@ -7,7 +7,7 @@ import android.os.Bundle;
 import android.view.Gravity;
 import android.widget.FrameLayout;
 
-/** Test build only. Needs: cmd appwidget grantbind --package com.looperzone.college */
+/** Test build only. Needs: appwidget grantbind --package com.looperzone.college */
 public class WidgetTest extends Activity {
   private AppWidgetHost host;
 
