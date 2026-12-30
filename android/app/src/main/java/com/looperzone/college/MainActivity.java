@@ -97,7 +97,7 @@ public class MainActivity extends Activity {
     try { startActivity(Intent.createChooser(i, null).putExtra(Intent.EXTRA_EXCLUDE_COMPONENTS, new ComponentName[]{new ComponentName(this, MainActivity.class)})); } catch (Exception e) { say("Could not share"); }
   }
 
-  private void say(String m) { Toast.makeText(this, m, Toast.LENGTH_LONG).show(); }
+  private void say(String m) { Toast.makeText(this, Marks.text(this, m), Toast.LENGTH_LONG).show(); }
 
   @Override protected void onActivityResult(int req, int res, Intent data) {
     super.onActivityResult(req, res, data);
@@ -108,8 +108,8 @@ public class MainActivity extends Activity {
     } else if (req == SAVE && uri != null && pending != null) {
       try (OutputStream o = getContentResolver().openOutputStream(uri)) {
         o.write(pending.getBytes(StandardCharsets.UTF_8));
-        Toast.makeText(this, "Saved", Toast.LENGTH_SHORT).show();
-      } catch (Exception e) { Toast.makeText(this, "Could not save the file", Toast.LENGTH_LONG).show(); }
+        Toast.makeText(this, Marks.text(this, "Saved"), Toast.LENGTH_SHORT).show();
+      } catch (Exception e) { say("Could not save the file"); }
       pending = null;
     }
   }
@@ -157,7 +157,7 @@ public class MainActivity extends Activity {
         pending = text;
         try {
           startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType(name.endsWith(".csv") ? "text/csv" : name.endsWith(".pdf") ? "application/pdf" : "application/json").putExtra(Intent.EXTRA_TITLE, name), SAVE);
-        } catch (Exception e) { Toast.makeText(MainActivity.this, "No file app found", Toast.LENGTH_LONG).show(); }
+        } catch (Exception e) { say("No file app found"); }
       });
     }
   }

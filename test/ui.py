@@ -4,13 +4,17 @@ from playwright.async_api import async_playwright
 F=(__import__('pathlib').Path(__file__).resolve().parent.parent/'preview.html').as_uri();SH='/tmp/ui';os.makedirs(SH,exist_ok=True)
 async def main():
   async with async_playwright() as p:
-    b=await p.chromium.launch();E=[]
+    b=await p.chromium.launch();E=[];SEEN=set()
     def ok(c,m):print(('ok   ' if c else 'FAIL ')+m,flush=True);c or E.append(m)
     class Phone:
-      async def open(s,android=True,time='2026-12-30T12:52:00+05:30',w=360,h=760,url=F):
+      async def open(s,android=True,time='2026-12-30T12:52:00+05:30',w=360,h=760,url=F,lang='en'):
         s.c=await b.new_context(viewport={'width':w,'height':h},device_scale_factor=2,reduced_motion='reduce',timezone_id='Asia/Kolkata',has_touch=True,is_mobile=True);s.g=g=await s.c.new_page();g.set_default_timeout(4000);g.on('pageerror',lambda e:(E.append(str(e)),print('ERR',e,(e.stack or '')[:500])));g.on('console',lambda m:m.type=='error' and E.append(m.text));await g.clock.install(time=time)
         if android:await g.add_init_script("window.OUT=[];window.Android={setBars(){},setReminders(t){window.REM=JSON.parse(t)},setWidget(t){window.WID=JSON.parse(t)},askNotify(){OUT.push(['ask'])},shareText(t){OUT.push(['text',t])},copy(t){OUT.push(['copy',t])},sharePng(n,b){OUT.push(['png',n,b])},saveFile(n,t){OUT.push(['file',n,t])},LINK:'',link(){return this.LINK},linkDone(){this.LINK=''},MARKS:'[]',takeMarks(){const m=this.MARKS;this.MARKS='[]';return m}}")
-        await g.goto(url);await g.clock.resume();return s
+        await g.expose_function('SEEN',lambda x:SEEN.add(x));await g.goto(url);await g.clock.resume();await s.hook()
+        if lang and await g.locator('[data-lang]').count():await g.click(f'[data-lang={lang}]')
+        return s
+      # every text that is shown, to see that all of it has a translation
+      hook=lambda s:s.g.evaluate("(()=>{const q=LANG.collect(),a=q.add.bind(q);q.add=x=>{if(!q.has(x))SEEN(x);return a(x)};q.forEach(x=>SEEN(x))})()")
       def T(s,sel='#view'):return s.g.inner_text(sel)
       async def tap(s,*q):
         for x in q:await s.g.click(x)
@@ -25,7 +29,7 @@ async def main():
       if l:await g.click(f'[data-bt="{i}:l"]')
     ok('17 credits' in await r.T('#hs'),'credits');await r.shot('03');await r.nx();ok(await g.evaluate('X.subs.length')==5,'empty line dropped');await r.shot('04')
     # close in the middle: it goes on from there
-    await g.reload();await g.wait_for_timeout(200);ok(await r.T('#ttl')=='Attendance' and await r.T('#sum')=='3 of 17','goes on after closing the app: '+await r.T('#sum'));ok(await g.evaluate('X.subs[4].lab'),'and remembers')
+    await g.reload();await g.wait_for_timeout(200);await r.hook();ok(await r.T('#ttl')=='Attendance' and await r.T('#sum')=='3 of 17','goes on after closing the app: '+await r.T('#sum'));ok(await g.evaluate('X.subs[4].lab'),'and remembers')
     await r.nx();await r.shot('05');await r.nx();await r.tap('[data-xo="1"]');ok(await g.is_disabled('#wn'),'Day order needs today');await r.tap('[data-an="3"]');ok('Today is which day' in await r.T(),'asks for today');await r.shot('06');await r.tap('[data-xo="0"]','[data-wc="a.n:8"]');await r.nx();await r.tap('[data-xk="2:1"]');ok('8 periods, over at 5:30 PM' in await r.T('#hs') and '3:40 PM' in await r.T('#tms'),'evening break '+await r.T('#hs'));await r.shot('07',True);await r.tap('[data-xk="2:-1"]','[data-xk="2:-1"]','[data-wn="-1"]','[data-wc="a.n:6"]');await r.nx();await r.nx()
     ok('Monday' in await r.T('.ask h2') and await r.T('#wn')=='Next day','timetable');ok(await g.is_disabled('#wn'),'empty timetable stops');P={n:i for i,n in enumerate(['db','os','ma','al','lb'])}
     for day in ['db ma os al os','os db al ma ma','db os ma al lb lb','ma os db ma al','al db lb lb os']:
@@ -122,18 +126,25 @@ async def main():
     await m.tap('#back','[data-tab=att]');await m.shot('76');await m.tap('[data-go=tt]');ok('Week 2' in await m.T() and await g.locator('.wks [aria-pressed=true]').inner_text()=='Week 2','timetable of this week');await m.shot('77');await m.tap('#back','[data-tab=exams]','[data-seri]','[data-sk=i3]');ok('Model exam' in await m.T() and 'Community project' in await m.T(),'model exam dates');await m.tap('[data-sk=sem]');ok('Final exam' in await m.T() and 'Community' not in await m.T(),'no final exam for the project')
     await m.ev("shareSheet('a')");await m.tap('[data-lc]');mm=(await m.ev('OUT'))[-1][1];await m.ev('closeD()');ok('for year 2' in mm,'link says year');mf=await Phone().open();await mf.ev(f"openLink({json.dumps(mm)})");await mf.tap('[data-use]');ok(await mf.ev("JSON.stringify([S.at,S.mk,S.term,S.needL,S.goal])")==await m.ev("JSON.stringify([S.at,S.mk,S.term,S.needL,75])"),'the friend gets all of it');await mf.c.close()
     await m.tap('#back','[data-tab=cgpa]','[data-nxt]');ok('Start year 3' in await m.T('#dlg'),'next year');await m.c.close()
+    # Tanglish: asked first, before a link opens, and it can be changed at any time
+    t=await Phone().open(lang='');g=t.g;ok('Vanakkam!' in await t.T() and 'Endha language venum?' in await t.T() and not await g.is_visible('#tabs'),'the language is asked first');await t.shot('80');await t.ev(f"Android.LINK={json.dumps(full)};lzIncoming()");ok(not await g.is_visible('#dlg'),'the link waits for the language')
+    await t.tap('[data-lang=ta]');ok(await g.is_visible('#dlg') and 'Idha use pannu' in await t.T('#dlg') and 'Venum attendance' in await t.T('#dlg'),'then it opens, in Tanglish');await t.shot('81');await t.tap('[data-use]');ok('Nethu varaikum unga attendance' in await t.T() and await t.T('#wn')=='Next',await t.T('.ask h2 >> nth=0'));l=g.locator('.nw>div').nth(0).locator('input');await l.nth(1).fill('30');await l.nth(0).fill('26');await t.shot('82');await t.nx();await t.nx();await t.nx()
+    ok('mark pannanum' in await t.T('.lz-stage') and '4 leave OK' in await t.T(),'today: '+(await t.T('.lz-stage')).replace('\n',' '));await t.shot('83',True);rem=await t.ev('REM');w=await t.ev('WID');ok(rem[0]['name']=='Innaiku college poneengala?' and rem[0]['yes']=='Aama, full day' and w['s']['You can miss #']=='Innum # leave podalaam' and w['unit'][1]=='class','notification and widget')
+    await t.tap('[data-tab=att]');await t.shot('84');await t.tap('[data-sub]:has-text("Database Systems")');ok('Innum 4 class leave podalaam' in await t.T() and await g.get_attribute('.mb u','data-l')=='75% venum','one subject');await t.shot('85',True);await t.tap('#back','[data-tab=exams]');await g.fill('#ql','test');ok('endha subject? endha naal?' in await t.T('#qh'),await t.T('#qh'));await t.shot('86',True);await t.tap('[data-tab=cgpa]');await t.shot('87',True);await t.tap('[data-need]:has-text("Discrete")');await g.fill('label:has(span:text-is("Internal exam 1")) input','40');ok('Exam la evlo venum' in await t.T() and 'Pass aaga' in await t.T('#mr'),'marks');await t.shot('88',True)
+    await t.tap('#back');await t.ev("shareSheet('a')");await t.tap('[data-lc]');tm=(await t.ev('OUT'))[-1][1];ok('Indha link ah open panni' in tm and 'semester 4' in tm,'message in Tanglish');ok(await t.ev(f"C.unpack({json.dumps(tm)}).subs[0].n")=='Database Systems','the link itself is the same');await t.ev('closeD()');await t.tap('#menu');await t.shot('89',True);await t.tap('[data-lang=en]');ok('My college' in await t.T() and await g.inner_text('[data-tab=today]')=='Today' and await g.get_attribute('html','lang')=='en','back to English');await t.tap('[data-lang=ta]');ok('En college' in await t.T(),'and again');await g.reload();await g.wait_for_timeout(200);ok('mark pannanum' in await t.T('.lz-stage'),'it is remembered');await t.tap('[data-tab=att]','[data-card]');await g.wait_for_timeout(600);await t.shot('90')
+    st=await t.ev("[Object.keys(S.set).includes('lang'),JSON.stringify(S.ex)+JSON.stringify(S.mk)].join('|')");ok('mudhalla' not in st and 'Internal exam 1' in st,'what is kept stays in English');await t.c.close()
     # nothing sticks out, at two sizes, in every page
-    for w in(320,390):
-      q=await Phone().open(w=w,h=640);await q.ev(f"openLink({json.dumps(msg)})");await q.tap('[data-use]')
+    for w,lg in((320,'en'),(390,'en'),(320,'ta'),(360,'ta')):
+      q=await Phone().open(w=w,h=640,lang=lg);await q.ev(f"openLink({json.dumps(msg)})");await q.tap('[data-use]')
       for a in ['you','subs','by','need','week','time','tt','now','exam','int','tests','asg','labs','mix','kind','pass','grade','past','done']:
         await q.ev(f"W.mode='new';W.at='{a}';if('{a}'==='week')X.at.order=true;X.subs[1].mix=X.subs[1].mix||C.PAT[0][1].slice();enter(1);whead();wre();if('{a}'==='kind')wclick({{kd:'0:+'}});if('{a}'==='tests')ticked('ts',true);if('{a}'==='time')ticked('tm',true);if('{a}'==='exam')ticked('tm100',true);if('{a}'==='need')ticked('needL',true);if('{a}'==='tt'){{X.at.days=10;wre()}}")
-        w==320 and a in('kind','tests','time','tt','grade','int','week') and await q.shot('w_'+a,True)
-        o=await q.ev("[...document.querySelectorAll('#view .lz-card,.wzb,.pal')].flatMap(c=>{const r=c.getBoundingClientRect();return[...c.querySelectorAll('*')].filter(e=>e.getBoundingClientRect().right>r.right+1).map(e=>e.tagName+(e.textContent||'').slice(0,20))}).concat(document.documentElement.scrollWidth>innerWidth?['page']:[]).slice(0,3)");o and ok(False,f'{w} {a} {o}')
-      await q.ev("X.at.order=false;X.at.two=true;X.at.wk='2026-12-28';X.at.wd=[1,2,3,4,5,6,7];W.at='tt';enter(1);wre()");o=await q.ev("document.documentElement.scrollWidth>innerWidth");ok(not o,f'{w} two weeks of seven days');await q.shot(f'w_two{w}')
+        w==320 and await q.shot(('w_' if lg=='en' else 'x_')+a,True)
+        o=await q.ev("[...document.querySelectorAll('#view .lz-card,.wzb,.pal')].flatMap(c=>{const r=c.getBoundingClientRect();return[...c.querySelectorAll('*')].filter(e=>e.getBoundingClientRect().right>r.right+1).map(e=>e.tagName+(e.textContent||'').slice(0,20))}).concat(document.documentElement.scrollWidth>innerWidth?['page']:[]).slice(0,3)");o and ok(False,f'{w} {lg} {a} {o}')
+      await q.ev("X.at.order=false;X.at.two=true;X.at.wk='2026-12-28';X.at.wd=[1,2,3,4,5,6,7];W.at='tt';enter(1);wre()");o=await q.ev("document.documentElement.scrollWidth>innerWidth");ok(not o,f'{w} two weeks of seven days');await q.shot(f'w_two{w}{lg}')
       await q.ev("W.at='done';commit();go('today')")
       for a in ['today','att','exams','cgpa','plan','tt','sub','marks','ser','settings']:
-        await q.ev(f"V.sub=S.subs[2].id;openSer('i1');go('{a}')");o=await q.ev("[...document.querySelectorAll('#view .lz-card')].flatMap(c=>{const r=c.getBoundingClientRect();return[...c.querySelectorAll('*')].filter(e=>e.getBoundingClientRect().right>r.right+1).map(e=>e.tagName+(e.textContent||'').slice(0,20))}).concat(document.documentElement.scrollWidth>innerWidth?['page']:[]).slice(0,3)");o and ok(False,f'{w} {a} {o}')
-        if w==320 and a in('today','sub','ser','cgpa'):await q.shot('s_'+a)
+        await q.ev(f"V.sub=S.subs[2].id;openSer('i1');go('{a}')");o=await q.ev("[...document.querySelectorAll('#view .lz-card')].flatMap(c=>{const r=c.getBoundingClientRect();return[...c.querySelectorAll('*')].filter(e=>e.getBoundingClientRect().right>r.right+1).map(e=>e.tagName+(e.textContent||'').slice(0,20))}).concat(document.documentElement.scrollWidth>innerWidth?['page']:[]).slice(0,3)");o and ok(False,f'{w} {lg} {a} {o}')
+        if w==320 and a in('today','att','sub','ser','cgpa','plan','marks','settings'):await q.shot(('s_' if lg=='en' else 't_')+a,lg=='ta')
       await q.c.close()
-    await b.close();print('ERRORS',E) if E else print('all fine');sys.exit(1 if E else 0)
+    json.dump(sorted(SEEN),open(SH+'/strings.json','w'),ensure_ascii=False,indent=0);await b.close();print('ERRORS',E) if E else print('all fine');sys.exit(1 if E else 0)
 asyncio.run(main())

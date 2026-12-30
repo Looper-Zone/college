@@ -18,7 +18,7 @@ const tile=n=>`<span class="em" aria-hidden="true">${icon(n)}</span>`,ring=(n,p)
 const NOTE=app?'':'<p class="note" style="margin:6px 2px 10px">Notifications come only in the Android app.</p>';
 const SET=e=>({eve:e,theme:'bw',look:'light',cat:'Loopy',show:true,mark:1}),pick=a=>a[Math.floor(Math.random()*a.length)];
 let S,tab,prev,seen=today();
-function cleanSet(q,out){q=q||{};if(q.eve===''||isTime(q.eve))out.eve=q.eve;if(THEMES[q.theme])out.theme=q.theme;if(q.look==='light'||q.look==='dark'||(q.look==='auto'&&q.mark))out.look=q.look;/* before 'mark', auto was the default and not a choice; the default is light now */if(typeof q.cat==='string')out.cat=q.cat.slice(0,14);if(q.show===false)out.show=false;if(isDay(String(q.upd))||q.upd==='off')out.upd=q.upd;if(typeof q.ver==='string')out.ver=q.ver.slice(0,12)}
+function cleanSet(q,out){q=q||{};if(q.eve===''||isTime(q.eve))out.eve=q.eve;if(THEMES[q.theme])out.theme=q.theme;if(q.look==='light'||q.look==='dark'||(q.look==='auto'&&q.mark))out.look=q.look;/* before 'mark', auto was the default and not a choice; the default is light now */if(typeof q.cat==='string')out.cat=q.cat.slice(0,14);if(q.show===false)out.show=false;if(['en','ta'].includes(q.lang))out.lang=q.lang;if(isDay(String(q.upd))||q.upd==='off')out.upd=q.upd;if(typeof q.ver==='string')out.ver=q.ver.slice(0,12)}
 function save(){let ok=true;try{localStorage.setItem(APP.key,JSON.stringify(S))}catch(e){ok=false;toast('Could not save. Phone storage may be full.')}
   if(app&&app.setReminders)app.setReminders(JSON.stringify(alarms()));return ok}
 let tt;function toast(m){(dlg.open?dlg:document.body).append($('#toast'));$('#toast').textContent=m;clearTimeout(tt);tt=setTimeout(()=>$('#toast').textContent='',3500)}

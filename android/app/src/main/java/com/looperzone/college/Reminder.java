@@ -102,8 +102,8 @@ public class Reminder extends BroadcastReceiver {
         .setContentTitle(h.optString("name")).setContentText(h.optString("text")).setContentIntent(open).setAutoCancel(true);
     String day = h.optString("mark");
     if (!day.isEmpty()) {
-      b.addAction(new Notification.Action.Builder(null, "Yes, all day", Marks.button(c, day, "p")).build());
-      b.addAction(new Notification.Action.Builder(null, "No, leave", Marks.button(c, day, "a")).build());
+      b.addAction(new Notification.Action.Builder(null, h.optString("yes", "Yes, all day"), Marks.button(c, day, "p")).build());
+      b.addAction(new Notification.Action.Builder(null, h.optString("no", "No, leave"), Marks.button(c, day, "a")).build());
     }
     m.notify(h.optString("id").hashCode(), b.build());
   }

@@ -50,6 +50,13 @@ public class Marks extends AppWidgetProvider {
 
   @Override public void onUpdate(Context c, AppWidgetManager m, int[] ids) { draw(c); }
 
+  /** The page sends every text in the language that was chosen there. */
+  private static String say(JSONObject s, String en) { return s == null ? en : s.optString(en, en); }
+
+  static String text(Context c, String en) {
+    try { return say(new JSONObject(prefs(c).getString("widget", "{}")).optJSONObject("s"), en); } catch (JSONException e) { return en; }
+  }
+
   static void draw(Context c) {
     AppWidgetManager m = AppWidgetManager.getInstance(c);
     int[] ids = m.getAppWidgetIds(new ComponentName(c, Marks.class));
@@ -58,8 +65,11 @@ public class Marks extends AppWidgetProvider {
     v.setOnClickPendingIntent(R.id.box, PendingIntent.getActivity(c, 0, new Intent(c, MainActivity.class), PendingIntent.FLAG_IMMUTABLE));
     String big = "College", first = "Open the app to begin", second = "";
     boolean ask = false;
+    JSONObject s = null;
     try {
       JSONObject o = new JSONObject(prefs(c).getString("widget", "{}"));
+      s = o.optJSONObject("s");
+      first = say(s, first);
       if (o.optBoolean("on")) {
         String today = LocalDate.now().toString();
         int a = o.optInt("a"), t = o.optInt("t"), need = o.optInt("need", 75);
@@ -72,14 +82,14 @@ public class Marks extends AppWidgetProvider {
           if ("p".equals(l.getJSONArray(i).getString(1))) a += d.optInt("w");
           if (today.equals(l.getJSONArray(i).getString(0))) mine = l.getJSONArray(i).getString(1);
         }
-        big = t == 0 ? "Ready" : String.format(java.util.Locale.ENGLISH, "%.1f%%", a * 100.0 / t).replace(".0%", "%");
-        first = t == 0 ? "Mark your first class" : room(a, t, need, o.optJSONArray("unit"));
+        big = t == 0 ? say(s, "Ready") : String.format(java.util.Locale.ENGLISH, "%.1f%%", a * 100.0 / t).replace(".0%", "%");
+        first = t == 0 ? say(s, "Mark your first class") : room(a, t, need, o.optJSONArray("unit"), s);
         JSONObject d = o.getJSONObject("days").optJSONObject(today);
-        if (d == null) second = "Open the app once";
-        else if (!d.optString("h").isEmpty()) second = d.optString("h") + ". No classes!";
-        else if (d.optInt("n") == 0) second = "No classes today";
-        else if (!mine.isEmpty() || d.optInt("w") == 0) second = "Today is marked";
-        else { ask = true; second = next(d.optJSONArray("l")); }
+        if (d == null) second = say(s, "Open the app once");
+        else if (!d.optString("h").isEmpty()) second = d.optString("h") + ". " + say(s, "No classes!");
+        else if (d.optInt("n") == 0) second = say(s, "No classes today");
+        else if (!mine.isEmpty() || d.optInt("w") == 0) second = say(s, "Today is marked");
+        else { ask = true; second = next(d.optJSONArray("l"), s); }
         if (ask) {
           v.setOnClickPendingIntent(R.id.yes, button(c, today, "p"));
           v.setOnClickPendingIntent(R.id.no, button(c, today, "a"));
@@ -89,28 +99,30 @@ public class Marks extends AppWidgetProvider {
     v.setTextViewText(R.id.big, big);
     v.setTextViewText(R.id.first, first);
     v.setTextViewText(R.id.second, second);
+    v.setTextViewText(R.id.yes, say(s, "I was there"));
+    v.setTextViewText(R.id.no, say(s, "Leave"));
     v.setViewVisibility(R.id.ask, ask ? View.VISIBLE : View.GONE);
     m.updateAppWidget(ids, v);
   }
 
   /** The same sums as COL.room in college.js, in whole numbers. */
-  static String room(int a, int t, int p, JSONArray unit) {
+  static String room(int a, int t, int p, JSONArray unit, JSONObject s) {
     String one = unit == null ? "class" : unit.optString(0), many = unit == null ? "classes" : unit.optString(1);
     if (a * 100 >= p * t) {
       int n = p == 0 ? 0 : a * 100 / p - t;
-      return n < 1 ? "Don't miss the next " + one : "You can miss " + n + " " + (n == 1 ? one : many);
+      return n < 1 ? say(s, "Don't miss the next #").replace("#", one) : say(s, "You can miss #").replace("#", n + " " + (n == 1 ? one : many));
     }
     int n = (p * t - 100 * a + (100 - p) - 1) / (100 - p);
-    return "Attend the next " + n + " " + (n == 1 ? one : many);
+    return say(s, "Attend the next #").replace("#", n + " " + (n == 1 ? one : many));
   }
 
-  private static String next(JSONArray l) {
+  private static String next(JSONArray l, JSONObject s) {
     int now = LocalTime.now().toSecondOfDay() / 60;
     for (int i = 0; l != null && i < l.length(); i++) {
       JSONArray x = l.optJSONArray(i);
       int m = x == null ? 0 : x.optInt(0);
       if (m > now) return (m / 60 % 12 == 0 ? 12 : m / 60 % 12) + String.format(java.util.Locale.ENGLISH, ":%02d", m % 60) + (m < 720 ? " AM " : " PM ") + x.optString(1);
     }
-    return "Were you there today?";
+    return say(s, "Were you there today?");
   }
 }

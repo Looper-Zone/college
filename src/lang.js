@@ -1,0 +1,18 @@
+/* Looper Zone: a second language. The screens are written in English; every text that appears on the page is looked up here and swapped before it is seen.
+   LANG.add('ta','ta-Latn',list): one line for each text, "English | the other language". {n} a number, {u} a counted word like classes, {t} a text that is translated too, {s} a name that stays.
+   On the right the same marks are filled in order, or {1} {2} for another order. "=" on the right: the same in both. Load before looper.js. LANG.tr(text) for texts that are not on the page */
+const LANG=(()=>{const all={en:{tag:'en'}},src=new WeakMap();let cur='en',L=null,cache=new Map(),seen=null;
+const RX={n:'(\\d+(?:\\.\\d+)?%?)',s:'(.+?)',t:'(.+?)',u:'([a-z]+(?: days?)?)'};
+function add(id,tag,list){const o={tag,map:new Map(),pat:[]};list.split('\n').forEach(l=>{const i=l.indexOf('|');if(i<0)return;const a=l.slice(0,i).trim(),b=l.slice(i+1).trim();if(!a)return;const to=b==='='?a:b;if(!/\{[nstu]\}/.test(a)){o.map.set(a,to);return}
+ const kinds=[...a.matchAll(/\{([nstu])\}/g)].map(m=>m[1]),re=new RegExp('^'+a.split(/\{[nstu]\}/).map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).reduce((q,x,k)=>q+RX[kinds[k-1]]+x)+'$');o.pat.push([re,to,kinds,a.replace(/\{[nstu]\}/g,'').length])});o.pat.sort((x,y)=>y[3]-x[3]);all[id]=o}
+function find(k){let o=L.map.get(k);if(o!==undefined)return o;for(const[re,to,kinds]of L.pat){const m=re.exec(k);if(!m)continue;const v=kinds.map((c,i)=>c==='t'||c==='u'?(find(m[i+1])??m[i+1]):m[i+1]);let j=0;return to.replace(/\{([nstu]|\d)\}/g,(_,c)=>/\d/.test(c)?v[c-1]:v[j++])}return undefined}
+function tr(s){s=String(s);if(seen&&/[A-Za-z]/.test(s))seen.add(s.trim().replace(/\s+/g,' '));if(!L||!/[A-Za-z]/.test(s))return s;let o=cache.get(s);if(o===undefined){const r=find(s.trim().replace(/\s+/g,' '));/* the same text keeps its own spaces; a sentence starts with a capital letter in both */o=r===undefined||r===s.trim().replace(/\s+/g,' ')?s:/^\s*/.exec(s)[0]+(/^\s*[A-Z]/.test(s)?r[0].toUpperCase()+r.slice(1):r)+/\s*$/.exec(s)[0];if(cache.size>3000)cache.clear();cache.set(s,o)}return o}
+const ATT=['placeholder','aria-label'],SKIP='script,style,svg,textarea';
+/* src keeps what was there in English, so the language can change at any time */
+function text(n){const v=n.data,r=src.get(n),o=r&&r[1]===v?r[0]:v,t=tr(o);if(L)src.set(n,[o,t]);if(t!==v)n.data=t}
+function attrs(e){for(const a of ATT){const v=e.getAttribute(a);if(!v)continue;const m=src.get(e)||{},r=m[a],o=r&&r[1]===v?r[0]:v,t=tr(o);if(L){m[a]=[o,t];src.set(e,m)}if(t!==v)e.setAttribute(a,t)}}
+function walk(n){if(n.nodeType===3){if(n.parentElement&&!n.parentElement.closest(SKIP))text(n);return}if(n.nodeType!==1||n.closest('script,style,svg'))return;attrs(n);n.querySelectorAll('[placeholder],[aria-label]').forEach(attrs);const w=document.createTreeWalker(n,4,x=>x.parentElement.closest(SKIP)?2:1);while(w.nextNode())text(w.currentNode)}
+if(typeof document!=='undefined')new MutationObserver(l=>{if(!L&&!seen)return;for(const m of l)m.type==='childList'?m.addedNodes.forEach(x=>x.isConnected&&walk(x)):m.type==='characterData'?walk(m.target):attrs(m.target)}).observe(document.documentElement,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:ATT});
+function set(id){id=all[id]?id:'en';if(id===cur)return;const was=L;cur=id;cache.clear();L=id==='en'?null:all[id];document.documentElement.lang=all[id].tag;if(L||was)walk(document.body)}
+return{add,set,tr,get now(){return cur},collect(){seen=seen||new Set();walk(document.body);return seen},get seen(){return seen?[...seen]:[]}}})();
+if(typeof module!=='undefined')module.exports=LANG;
