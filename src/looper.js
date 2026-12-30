@@ -28,7 +28,7 @@ function saveText(name,text,type){if(app&&app.saveFile)return app.saveFile(name,
 
 const mq=matchMedia('(prefers-color-scheme: light)');
 function paint(){const light=S.set.look==='light'||(S.set.look==='auto'&&mq.matches),v=themeVars(S.set.theme,light),r=document.documentElement;
-  for(const k in v)r.style.setProperty('--'+k,v[k]);r.style.colorScheme=light?'light':'dark';$('meta[name=theme-color]').content=v.bg;if(app&&app.setBars)app.setBars(v.bg,v.card,light)}
+  for(const k in v)r.style.setProperty('--'+k,v[k]);r.style.colorScheme=light?'light':'dark';r.dataset.look=light?'light':'dark';$('meta[name=theme-color]').content=v.bg;if(app&&app.setBars)app.setBars(v.bg,v.card,light)}
 mq.addEventListener('change',()=>paint());
 const catName=()=>S.set.cat||'Your cat';
 let say='',squish=false,sayT;

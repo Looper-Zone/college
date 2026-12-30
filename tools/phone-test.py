@@ -71,13 +71,17 @@ perms = re.findall(r'^\s+(android\.permission\.\w+)', sh(f'dumpsys package {P}')
 
 # first opening, from a class link
 print(sh(f"am start -W -a android.intent.action.VIEW -d '{LINK}' {P}/.MainActivity")); attach(); print('WebView', js('navigator.userAgent'))
-ok('the language is asked first', has('[data-lang=ta]') and not js('dlg.open')); time.sleep(1); shot('language')
+# drawn on the glass, not only in the page: the dark pixels of its letters
+def seen():
+    im = Image.open(io.BytesIO(adb('exec-out', 'screencap', '-p', raw=True))).convert('L'); w, h = im.size; return sum(im.crop((0, h // 3, w, h)).histogram()[:60]) > 300
+def painted(n): t = time.time(); ok(n + ' is on the screen', wait(seen, 20)); print('  after', round(time.time() - t, 1), 's')
+ok('the language is asked first', has('[data-lang=ta]') and not js('dlg.open')); painted('it'); shot('language')
 sh('cmd uimode night yes'); time.sleep(3); ok('it survives a change to dark mode', has('[data-lang=ta]')); sh('cmd uimode night no'); time.sleep(2)
 click('[data-lang=ta]'); ok('then the class link opens', wait(lambda: 'CSE A' in js('dlg.textContent')), js('dlg.textContent')); time.sleep(1); shot('link'); click('[data-use]')
 ok('asks only my attendance', wait(lambda: 'Nethu varaikum' in js("view.textContent")), js("view.textContent")[:200])
 js("C.setNow(X,'db',25,29);C.setNow(X,'os',22,29);C.setNow(X,'ma',26,27);C.setNow(X,'lb',20,22)")
 for _ in range(3): click('#wn'); time.sleep(.4)
-ok('in the app', js('tab') == 'today' and js('S.on') is True, [js('tab'), js('W&&W.at')]); ok('the phone asks to allow notifications', wait(lambda: 'permission' in top().lower(), 10), top()); time.sleep(1); shot('allow'); ok('Allow', tap('Allow')); ok('back in the app', wait(lambda: P in top()), top()); time.sleep(1); shot('today')
+ok('in the app', js('tab') == 'today' and js('S.on') is True, [js('tab'), js('W&&W.at')]); ok('the phone asks to allow notifications', wait(lambda: 'permission' in top().lower(), 10), top()); time.sleep(1); shot('allow'); ok('Allow', tap('Allow')); ok('back in the app', wait(lambda: P in top()), top()); ok('colours are there', js("getComputedStyle(document.querySelector('.chip')).backgroundColor") != 'rgba(0, 0, 0, 0)'); time.sleep(1); shot('today')
 ok('allowed', 'POST_NOTIFICATIONS: granted=true' in sh(f'dumpsys package {P}'))
 
 # the evening notification, with the app closed
@@ -87,7 +91,7 @@ sh('input keyevent HOME'); time.sleep(2); sh(f'am kill {P}'); time.sleep(1); pri
 ok('it rings while the app is closed', wait(lambda: 'Innaiku college poneengala?' in notes(), 170), re.findall(r'android.title=.*', notes())[:5]); print('rang', sh('date'))
 sh('cmd statusbar expand-notifications'); time.sleep(3); t = texts(); shot('notification'); ok('with two buttons', 'Aama, full day' in t and 'Illa, leave' in t, t[:30])
 ok('tap: yes, all day', tap('Aama, full day')); ok('the notification goes away', wait(lambda: 'Innaiku college poneengala?' not in notes().split('Notification List:')[-1].split('mNotificationDelegate')[0].split('Archive')[0], 8)); sh('cmd statusbar collapse'); time.sleep(1)
-start(); ok('the day is marked in the app', wait(lambda: js(f"(S.log['{day}']||[]).length===4&&S.log['{day}'].every(x=>x[2]==='p')"), 10), js('JSON.stringify(S.log)')); ok('classes are counted', js("C.sums(S,'db').join()") == '26,30', js("C.sums(S,'db').join()")); time.sleep(1); shot('marked')
+start(); ok('the day is marked in the app', wait(lambda: js(f"(S.log['{day}']||[]).length===4&&S.log['{day}'].every(x=>x[2]==='p')"), 10), js('JSON.stringify(S.log)')); ok('classes are counted', js("C.sums(S,'db').join()") == '26,30', js("C.sums(S,'db').join()")); painted('Today'); shot('marked')
 
 # the widget, on a screen of the test build
 js(f"delete S.log['{day}'];S.set.eve='23:55';save()"); time.sleep(1); print(sh(f'appwidget grantbind --package {P} --user 0')); print(sh(f'am start -W -n {P}/.WidgetTest')); time.sleep(4); t = texts(); shot('widget'); ok('the widget shows the numbers', any('leave podalaam' in x or 'ponga' in x for x in t) and 'Naan irundhen' in t, t)
