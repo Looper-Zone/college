@@ -1,0 +1,4 @@
+<!-- Only in the test build: a screen that holds the home screen widget, so that tools/phone-test.py can see it and tap on it -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <application><activity android:name=".WidgetTest" android:exported="true"/></application>
+</manifest>
