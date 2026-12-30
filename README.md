@@ -9,3 +9,4 @@ Attendance, leave planner, exams, marks and CGPA for college students. Free, no 
 - `web/`: the web app, copied to the website as `college/app/`.
 - `android/`: the Android app. `Reminder.java` asks in the evening and can mark the day from the notification. `Marks.java` is the home screen widget.
 - Every push builds an APK (Actions > Build APK). To publish a new version, raise `versionCode` and `versionName` in `android/app/build.gradle` and `version` and `news` in `src/app.js`, then run the workflow by hand.
+- Any college: `college.js` has one model for all of them (total marks, tests, assignments, labs, papers of their own kind, pass marks, grade list, semesters or years, weekdays, two weeks or Day order). `FILL` holds ready answers for seven universities, taken from their published rules.
