@@ -83,7 +83,7 @@ public class Marks extends AppWidgetProvider {
           if (today.equals(l.getJSONArray(i).getString(0))) mine = l.getJSONArray(i).getString(1);
         }
         big = t == 0 ? say(s, "Ready") : String.format(java.util.Locale.ENGLISH, "%.1f%%", a * 100.0 / t).replace(".0%", "%");
-        first = t == 0 ? say(s, "Mark your first class") : room(a, t, need, o.optJSONArray("unit"), s);
+        first = t == 0 ? say(s, "Mark your first class") : o.has("sub") ? closest(o, l, s) : room(a, t, need, o.optJSONArray("unit"), s);
         JSONObject d = o.getJSONObject("days").optJSONObject(today);
         if (d == null) second = say(s, "Open the app once");
         else if (!d.optString("h").isEmpty()) second = d.optString("h") + ". " + say(s, "No classes!");
@@ -105,15 +105,37 @@ public class Marks extends AppWidgetProvider {
     m.updateAppWidget(ids, v);
   }
 
-  /** The same sums as COL.room in college.js, in whole numbers. */
+  /** Colleges that check each subject: the one closest to its limit, with the days marked here counted in. */
+  private static String closest(JSONObject o, JSONArray marks, JSONObject s) throws JSONException {
+    JSONArray subs = o.getJSONArray("sub");
+    int worst = Integer.MAX_VALUE;
+    String who = "";
+    for (int i = 0; i < subs.length(); i++) {
+      JSONArray x = subs.getJSONArray(i);
+      int a = x.optInt(2), t = x.optInt(3);
+      for (int j = 0; j < marks.length(); j++) {
+        JSONObject d = o.getJSONObject("days").optJSONObject(marks.getJSONArray(j).getString(0)), w = d == null ? null : d.optJSONObject("s");
+        if (w == null) continue;
+        t += w.optInt(x.getString(0));
+        if ("p".equals(marks.getJSONArray(j).getString(1))) a += w.optInt(x.getString(0));
+      }
+      if (t == 0) continue;
+      int n = left(a, t, x.optInt(4));
+      if (n < worst) { worst = n; who = x.getString(1); }
+    }
+    return (worst > 0 ? say(s, "Can miss #").replace("#", "" + worst) : worst == 0 ? say(s, "Don't miss next") : say(s, "Attend next #").replace("#", "" + -worst)) + ": " + who;
+  }
+
+  /** The same sums as COL.room in college.js, in whole numbers: classes that can be missed, or, below 0, classes to attend. */
+  static int left(int a, int t, int p) { return a * 100 >= p * t ? (p == 0 ? 0 : a * 100 / p - t) : -((p * t - 100 * a + (100 - p) - 1) / (100 - p)); }
+
   static String room(int a, int t, int p, JSONArray unit, JSONObject s) {
     String one = unit == null ? "class" : unit.optString(0), many = unit == null ? "classes" : unit.optString(1);
-    if (a * 100 >= p * t) {
-      int n = p == 0 ? 0 : a * 100 / p - t;
+    int n = left(a, t, p);
+    if (n >= 0) {
       return n < 1 ? say(s, "Don't miss the next #").replace("#", one) : say(s, "You can miss #").replace("#", n + " " + (n == 1 ? one : many));
     }
-    int n = (p * t - 100 * a + (100 - p) - 1) / (100 - p);
-    return say(s, "Attend the next #").replace("#", n + " " + (n == 1 ? one : many));
+    return say(s, "Attend the next #").replace("#", -n + " " + (n == -1 ? one : many));
   }
 
   private static String next(JSONArray l, JSONObject s) {

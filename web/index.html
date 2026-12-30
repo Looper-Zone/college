@@ -1216,6 +1216,8 @@ Today is marked|Innaiku mark aachu
 Were you there today?|Innaiku poneengala?
 Leave|=
 No classes!|Class illa!
+Can miss #|# leave OK
+Attend next #|Next # ponga
 You can miss #|Innum # leave podalaam
 Attend the next #|Adutha # ponga
 Don't miss the next #|Adutha # miss pannadheenga
@@ -1596,8 +1598,8 @@ async function sharePic(){const c=$('#sc');await draw();const n='My '+tw()+' '+S
 /* a month ahead, because someone who marks from the notification may not open the app for weeks */
 const AHEAD=31;
 function alarms(){const o=[],now=today();if(app&&app.setWidget)app.setWidget(JSON.stringify(widget()));if(!S.on)return o;for(let n=0;n<AHEAD;n++){const k=add(now,n),l=blk(k),t=S.set.eve&&at(k,S.set.eve);if(t&&t>Date.now()&&l.length&&l.some(x=>!x[2]))o.push({id:'eve_'+n,name:'Were you in college today?',text:S.at.by==='period'?some(l.length,'class','classes')+' to mark':'Mark your day',at:t,mark:k});const e=S.set.eve?S.ex.filter(x=>x.d===add(k,1)):[],q=at(k,'19:00');if(e.length&&q>Date.now())o.push({id:'exam_'+n,name:'Tomorrow: '+e.map(x=>sn(x.s)).join(', '),text:e[0].k+(e[0].u.some(x=>!x[1])?'. '+some(e[0].u.filter(x=>!x[1]).length,'topic')+' left.':'. All topics done!'),at:q})}o.forEach(x=>{x.name=tr(x.name);x.text=tr(x.text);if(x.mark){x.yes=tr('Yes, all day');x.no=tr('No, leave')}});return o}
-const WS=['Open the app to begin','Ready','Mark your first class','Open the app once','No classes!','No classes today','Today is marked','Were you there today?','I was there','Leave','You can miss #','Attend the next #',"Don't miss the next #",'Saved','No browser found','Could not save the file','No file app found','Could not share','Could not make the picture. Phone storage may be full.'];
-function widget(){const o={on:S.on,need:S.need,unit:un().map(tr),s:Object.fromEntries(WS.map(x=>[x,tr(x)])),days:{}},[a,t]=C.whole(S);o.a=a;o.t=t;if(!S.on)return o;for(let n=0;n<AHEAD;n++){const k=add(today(),n),l=blk(k);o.days[k]={n:l.length,w:l.filter(x=>!x[2]).reduce((q,x)=>q+x[1],0),l:l.filter(x=>x[3]>=0).map(x=>[C.tms(S.at)[0][x[3]],sn(x[0])]),h:blocked(k)?S.cal[k][1]||tr('Holiday'):''}}return o}
+const WS=['Open the app to begin','Ready','Mark your first class','Open the app once','No classes!','No classes today','Today is marked','Were you there today?','I was there','Leave','You can miss #','Attend the next #','Can miss #','Attend next #',"Don't miss next","Don't miss the next #",'Saved','No browser found','Could not save the file','No file app found','Could not share','Could not make the picture. Phone storage may be full.'];
+function widget(){const o={on:S.on,need:S.need,unit:un().map(tr),s:Object.fromEntries(WS.map(x=>[x,tr(x)])),days:{}},each=S.at.by==='period'&&!S.at.all,[a,t]=C.whole(S);/* checked in each subject: the widget names the one that is closest to the limit */if(each)o.sub=S.subs.map(x=>[x.id,x.n,...C.sums(S,x.id),nd(x.id)]);o.a=a;o.t=t;if(!S.on)return o;for(let n=0;n<AHEAD;n++){const k=add(today(),n),l=blk(k);o.days[k]={n:l.length,w:l.filter(x=>!x[2]).reduce((q,x)=>q+x[1],0),...(each?{s:l.filter(x=>!x[2]).reduce((q,x)=>({...q,[x[0]]:(q[x[0]]||0)+x[1]}),{})}:{}),l:l.filter(x=>x[3]>=0).map(x=>[C.tms(S.at)[0][x[3]],sn(x[0])]),h:blocked(k)?S.cal[k][1]||tr('Holiday'):''}}return o}
 /* marks made on a notification or the widget while the app was closed */
 function outside(){if(!app||!app.takeMarks)return;let n=0;try{for(const[k,m]of JSON.parse(app.takeMarks()||'[]'))if(isDay(k)&&k<=today()&&(m==='p'||m==='a'))n+=C.markAll(S,k,m)}catch(e){}if(n){save();if(tab!=='setup'&&!dlg.open)render()}}
 

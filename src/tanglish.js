@@ -722,6 +722,8 @@ Today is marked|Innaiku mark aachu
 Were you there today?|Innaiku poneengala?
 Leave|=
 No classes!|Class illa!
+Can miss #|# leave OK
+Attend next #|Next # ponga
 You can miss #|Innum # leave podalaam
 Attend the next #|Adutha # ponga
 Don't miss the next #|Adutha # miss pannadheenga
