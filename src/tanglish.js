@@ -83,7 +83,7 @@ No login. Everything stays on this phone.|Login illa. Ellam indha phone la mattu
 Attendance, exams and CGPA|=
 
 Can miss {n}|{n} leave OK
-Don't miss next|Next miss venaam
+Don't miss next|Miss venaam
 Attend next {n}|Next {n} ponga
 No class yet|Innum illa
 {n} {u} to mark|{n} {u} mark pannanum

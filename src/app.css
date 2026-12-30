@@ -78,3 +78,4 @@
 .hi .stack .opt{margin:0}
 @media(max-width:350px){.sbr .r2{gap:8px;margin-right:0}.sbr .r2 .lz-input{width:44px}.sbr .lz-seg button{flex:1 1 auto;font-size:13px}}
 .up{margin-bottom:10px}
+@media(max-width:350px){:is(.per,.sj,.pl) .chip{white-space:normal;text-align:center;flex:0 1 auto;max-width:84px}}

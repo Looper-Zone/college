@@ -94,7 +94,7 @@ ok('tap: yes, all day', tap('Aama, full day')); ok('the notification goes away',
 start(); ok('the day is marked in the app', wait(lambda: js(f"(S.log['{day}']||[]).length===4&&S.log['{day}'].every(x=>x[2]==='p')"), 10), js('JSON.stringify(S.log)')); ok('classes are counted', js("C.sums(S,'db').join()") == '26,30', js("C.sums(S,'db').join()")); painted('Today'); shot('marked')
 
 # the widget, on a screen of the test build
-js(f"delete S.log['{day}'];S.set.eve='23:55';save()"); time.sleep(1); print(sh(f'appwidget grantbind --package {P} --user 0')); print(sh(f'am start -W -n {P}/.WidgetTest')); time.sleep(4); t = texts(); shot('widget'); ok('the widget shows the numbers', 'Next miss venaam: Operating Systems' in t and '86.9%' in t and 'Naan irundhen' in t, t)
+js(f"delete S.log['{day}'];S.set.eve='23:55';save()"); time.sleep(1); print(sh(f'appwidget grantbind --package {P} --user 0')); print(sh(f'am start -W -n {P}/.WidgetTest')); time.sleep(4); t = texts(); shot('widget'); ok('the widget shows the numbers', 'Miss venaam: Operating Systems' in t and '86.9%' in t and 'Naan irundhen' in t, t)
 ok('tap: I was there', tap('Naan irundhen')); time.sleep(2); t = texts(); shot('widget2'); ok('the widget says so', 'Innaiku mark aachu' in t and 'Naan irundhen' not in t, t)
 sh('cmd uimode night yes'); time.sleep(3); shot('widget3'); sh('cmd uimode night no'); time.sleep(2); sh('input keyevent 4'); time.sleep(1); start(); ok('and the app knows it', wait(lambda: js(f"(S.log['{day}']||[]).every(x=>x[2]==='p')&&!!S.log['{day}']"), 10), js('JSON.stringify(S.log)'))
 
